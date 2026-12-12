@@ -12,4 +12,9 @@ public class Enquiry {
 protected Enquiry(){}
 public Enquiry(EnquiryRequest r){name=r.name().strip();email=r.email().strip();businessName=r.businessName().strip();message=r.message().strip();createdAt=Instant.now();}
 public Long getId(){return id;}
+public String getName(){return name;}
+public String getEmail(){return email;}
+public String getBusinessName(){return businessName;}
+public String getMessage(){return message;}
+public Instant getCreatedAt(){return createdAt;}
 }
