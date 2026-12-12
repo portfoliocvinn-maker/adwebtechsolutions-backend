@@ -1,0 +1,15 @@
+package in.adwebtechsolutions.agency;
+import jakarta.persistence.*;
+import java.time.Instant;
+@Entity @Table(name="enquiries")
+public class Enquiry {
+@Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id;
+@Column(nullable=false,length=100) private String name;
+@Column(nullable=false,length=254) private String email;
+@Column(nullable=false,length=150) private String businessName;
+@Column(nullable=false,length=2000) private String message;
+@Column(nullable=false) private Instant createdAt;
+protected Enquiry(){}
+public Enquiry(EnquiryRequest r){name=r.name().strip();email=r.email().strip();businessName=r.businessName().strip();message=r.message().strip();createdAt=Instant.now();}
+public Long getId(){return id;}
+}

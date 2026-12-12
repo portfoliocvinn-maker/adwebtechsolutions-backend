@@ -1,3 +1,3 @@
 # ADWebTechSolutions backend
 
-Digital solutions for local businesses. Project foundation under development.
+Java 21 and Maven 3.9. Create PostgreSQL database `adwebtechsolutions`, set JDBC_DATABASE_URL, DB_USER, DB_PASSWORD, FRONTEND_ORIGIN as needed, then `mvn spring-boot:run`. Run `mvn test` for H2-based integration tests. API: GET /api/health, POST /api/enquiries (name, email, businessName, message). No public read endpoint. Before public launch add spam/rate limiting and privacy notice. Authentication/admin deferred.
