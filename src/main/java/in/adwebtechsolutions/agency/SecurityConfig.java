@@ -1,5 +1,6 @@
 package in.adwebtechsolutions.agency;
 import java.security.SecureRandom;
+import jakarta.servlet.DispatcherType;
 import java.util.Base64;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
@@ -31,7 +32,7 @@ public class SecurityConfig {
   http.cors(Customizer.withDefaults()).csrf(csrf->csrf.disable())
    .sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
    .formLogin(f->f.disable()).httpBasic(b->b.disable())
-   .authorizeHttpRequests(a->a.requestMatchers(HttpMethod.OPTIONS,"/**").permitAll()
+   .authorizeHttpRequests(a->a.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll().requestMatchers(HttpMethod.OPTIONS,"/**").permitAll()
     .requestMatchers(HttpMethod.GET,"/api/health","/api/enquiries").permitAll()
     .requestMatchers(HttpMethod.POST,"/api/enquiries","/api/admin/login").permitAll()
     .requestMatchers("/api/admin/**").hasAuthority("SCOPE_admin")
