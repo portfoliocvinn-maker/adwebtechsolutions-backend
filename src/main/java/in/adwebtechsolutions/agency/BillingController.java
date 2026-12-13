@@ -40,7 +40,7 @@ public class BillingController {
  public record Totals(BigDecimal subtotal,BigDecimal discount,BigDecimal tax,BigDecimal total,BigDecimal advance){}
  static BigDecimal money(BigDecimal n){return n.setScale(2,RoundingMode.HALF_UP);}
  static final BigDecimal HUNDRED=new BigDecimal("100");
- static final BigDecimal MAX=new BigDecimal("99999999999999.99");
+ static final BigDecimal MAX=new BigDecimal("999999999999.99");
  static ResponseStatusException bad(String message){return new ResponseStatusException(HttpStatus.BAD_REQUEST,message);}
  static ResponseStatusException conflict(String message){return new ResponseStatusException(HttpStatus.CONFLICT,message);}
  static Totals calculate(Input x){
@@ -73,7 +73,7 @@ public class BillingController {
   long id=num(row,"id");String kind=(String)row.get("kind"),status=(String)row.get("status");
   Map<String,Object> m=new LinkedHashMap<>();
   for(String k:List.of("id","kind","status","title","email","subtotal","discount","tax","total","notes","version"))m.put(k,row.get(k));
-  for(String[] pair:new String[][]{{"clientId","client_id"},{"projectId","project_id"},{"sourceQuoteId","source_quote_id"},{"businessName","business_name"},{"contactName","contact_name"},{"issuerDetails","issuer_details"},{"issueDate","issue_date"},{"dueDate","due_date"},{"taxRate","tax_rate"},{"advanceRate","advance_rate"}})m.put(pair[0],row.get(pair[1]));
+  for(String[] pair:new String[][]{{"clientId","client_id"},{"projectId","project_id"},{"sourceQuoteId","source_quote_id"},{"businessName","business_name"},{"contactName","contact_name"},{"issuerDetails","issuer_details"},{"issueDate","issue_date"},{"dueDate","due_date"},{"taxRate","tax_rate"},{"advanceRate","advance_rate"}})m.put(pair[0],row.get(pair[1]) instanceof java.sql.Date d?d.toLocalDate():row.get(pair[1]));
   m.put("lines",parsed((String)row.get("lines")));m.put("number",number(kind,id));
   BigDecimal total=dec(row,"total"),received=paid(id);
   m.put("paid",received);m.put("balance",kind.equals("INVOICE")&&status.equals("ISSUED")?total.subtract(received):BigDecimal.ZERO.setScale(2));
@@ -135,7 +135,7 @@ public class BillingController {
  private Map<String,Object> payment(Map<String,Object> r){
   Map<String,Object> m=new LinkedHashMap<>();
   for(String k:List.of("id","amount","method","reference","notes"))m.put(k,r.get(k));
-  m.put("invoiceId",r.get("invoice_id"));m.put("paidOn",r.get("paid_on"));m.put("requestId",r.get("request_id"));m.put("invoiceNumber",number("INVOICE",num(r,"invoice_id")));return m;
+  m.put("invoiceId",r.get("invoice_id"));m.put("paidOn",r.get("paid_on") instanceof java.sql.Date d?d.toLocalDate():r.get("paid_on"));m.put("requestId",r.get("request_id"));m.put("invoiceNumber",number("INVOICE",num(r,"invoice_id")));return m;
  }
  @GetMapping("/payments")
  public Map<String,Object> payments(@RequestParam(defaultValue="0") int page,@RequestParam(required=false) Long invoiceId){
@@ -163,9 +163,8 @@ public class BillingController {
  }
  @GetMapping("/summary")
  public Map<String,BigDecimal> summary(){
-  BigDecimal quoted=jdbc.queryForObject("SELECT COALESCE(SUM(total),0) FROM billing_documents WHERE kind='QUOTE' AND status IN ('ISSUED','ACCEPTED')",BigDecimal.class);
-  BigDecimal invoiced=jdbc.queryForObject("SELECT COALESCE(SUM(total),0) FROM billing_documents WHERE kind='INVOICE' AND status='ISSUED'",BigDecimal.class);
-  BigDecimal received=jdbc.queryForObject("SELECT COALESCE(SUM(amount),0) FROM billing_payments",BigDecimal.class);
+  var totals=jdbc.queryForMap("SELECT (SELECT COALESCE(SUM(total),0) FROM billing_documents WHERE kind='QUOTE' AND status IN ('ISSUED','ACCEPTED')) AS quoted, (SELECT COALESCE(SUM(total),0) FROM billing_documents WHERE kind='INVOICE' AND status='ISSUED') AS invoiced, (SELECT COALESCE(SUM(amount),0) FROM billing_payments) AS received");
+  BigDecimal quoted=dec(totals,"quoted"),invoiced=dec(totals,"invoiced"),received=dec(totals,"received");
   return Map.of("quoted",money(quoted),"invoiced",money(invoiced),"received",money(received),"outstanding",money(invoiced.subtract(received)));
  }
 }
