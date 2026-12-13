@@ -25,7 +25,7 @@ class AnalyticsTest {
   assertEquals(400,assertThrows(ResponseStatusException.class,()->analytics.report(4)).getStatusCode().value());
  }
  @Test void reportsCashSeparatelyAndExcludesSettledInvoices(){
-  LocalDate today=LocalDate.of(2026,12,13);
+  LocalDate today=LocalDate.of(2025,12,13);
   var before=analytics.build(3,today);
   long client=clients.createClient(new ClientProjectController.ClientInput("Analytics Gym","Owner","owner@example.test","","")).get("id");
   var input=new BillingController.Input(client,null,"Analytics website",today.minusDays(10),today.minusDays(1),"ADWebTechSolutions",
@@ -38,13 +38,14 @@ class AnalyticsTest {
   clients.createProject(new ClientProjectController.ProjectInput(client,"Analytics deadline","",BigDecimal.ZERO,today.plusDays(7),ClientProjectController.Stage.PLANNED,0));
   var after=analytics.build(3,today);
   assertEquals(3,after.trend().size());
-  assertEquals("2026-12",after.trend().getLast().month());
+  assertEquals("2025-12",after.trend().getLast().month());
   assertEquals(new BigDecimal("5000.00"),after.invoiced().subtract(before.invoiced()));
   assertEquals(new BigDecimal("2000.00"),after.received().subtract(before.received()));
   assertEquals(before.enquiries()+1,after.enquiries());
   assertEquals(before.overdueInvoices().count()+1,after.overdueInvoices().count());
   assertEquals(before.followUps().count()+1,after.followUps().count());
   assertEquals(before.deadlines().count()+1,after.deadlines().count());
+  assertEquals(new BigDecimal("3000.00"),after.overdueInvoices().items().stream().filter(x->x.id()==id).findFirst().orElseThrow().balance());
   billing.record(id,new BillingController.PaymentInput(UUID.randomUUID(),new BigDecimal("3000.00"),today.minusDays(1),BillingController.Method.CASH,"",""));
   assertEquals(before.overdueInvoices().count(),analytics.build(3,today).overdueInvoices().count());
  }
