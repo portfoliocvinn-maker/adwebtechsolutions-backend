@@ -73,3 +73,5 @@ CREATE TABLE IF NOT EXISTS customer_project_updates (
  created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_customer_updates ON customer_project_updates(client_id,project_id,id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_customer_invite_hash ON customer_accounts(invite_hash);
