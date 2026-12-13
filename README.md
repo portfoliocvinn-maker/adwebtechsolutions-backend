@@ -11,3 +11,6 @@ Admin is disabled unless all four Railway backend variables are set: ADMIN_USERN
 
 ## Phase 4.1 owner CRM
 Admin-only overview, paginated search by name/email/business, status filters and lead updates with private notes and optional follow-up date. Existing enquiries default to NEW. Additive schema.sql runs on startup; back up the database before merging. No new environment variables. Dates are recorded for reference; reminders are not sent automatically.
+
+## Phase 4.3: Website content management
+GET /api/content returns the published content snapshot (version 0 and null content until first publication). Admin GET/POST /api/admin/content require the existing admin JWT. Publish requires the current version, validates allowed public fields, safe URL schemes, unique slugs and bounded image/payload sizes. Updates are atomic and reject conflicting versions. The additive site_content table stores only public website content; no private CRM data is included. Back up PostgreSQL before release. No new environment variables; uploaded compressed screenshots are stored in the snapshot, not cloud object storage. No server-side draft persistence or version history yet.
