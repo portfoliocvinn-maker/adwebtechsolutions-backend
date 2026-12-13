@@ -97,6 +97,19 @@ public class BillingController {
   var rows=jdbc.queryForList("SELECT * FROM billing_documents WHERE kind=? ORDER BY id DESC LIMIT 20 OFFSET ?",kind.name(),page*20).stream().map(this::render).toList();
   return Map.of("items",rows,"total",total,"pages",(total+19)/20);
  }
+ // Internal customer projection: enforce ownership before rendering any document.
+ Map<String,Object> customerDocuments(long clientId,Kind kind,int page){
+  if(page<0||page>10000)throw bad("Invalid page.");
+  String where=" WHERE client_id=? AND kind=? AND status IN ('ISSUED','ACCEPTED','DECLINED')";
+  long total=jdbc.queryForObject("SELECT COUNT(*) FROM billing_documents"+where,Long.class,clientId,kind.name());
+  var rows=jdbc.queryForList("SELECT * FROM billing_documents"+where+" ORDER BY id DESC LIMIT 20 OFFSET ?",clientId,kind.name(),page*20).stream().map(this::renderCustomer).toList();
+  return Map.of("items",rows,"total",total,"pages",(total+19)/20);
+ }
+ private Map<String,Object> renderCustomer(Map<String,Object> row){
+  var m=render(row);
+  for(String k:List.of("clientId","projectId","sourceQuoteId","version"))m.remove(k);
+  return m;
+ }
  @GetMapping("/documents/{id}")
  public Map<String,Object> detail(@PathVariable long id){return render(find(id,false));}
  @PostMapping("/documents") @ResponseStatus(HttpStatus.CREATED) @Transactional

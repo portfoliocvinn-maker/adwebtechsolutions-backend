@@ -34,8 +34,9 @@ public class SecurityConfig {
    .formLogin(f->f.disable()).httpBasic(b->b.disable())
    .authorizeHttpRequests(a->a.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll().requestMatchers(HttpMethod.OPTIONS,"/**").permitAll()
     .requestMatchers(HttpMethod.GET,"/api/health","/api/enquiries","/api/content").permitAll()
-    .requestMatchers(HttpMethod.POST,"/api/enquiries","/api/admin/login").permitAll()
+    .requestMatchers(HttpMethod.POST,"/api/enquiries","/api/admin/login","/api/customer/login","/api/customer/activate").permitAll()
     .requestMatchers("/api/admin/**").hasAuthority("SCOPE_admin")
+    .requestMatchers("/api/customer/**").hasAuthority("SCOPE_customer")
     .anyRequest().denyAll())
    .oauth2ResourceServer(o->o.jwt(Customizer.withDefaults()));
   return http.build();
