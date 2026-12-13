@@ -1,3 +1,6 @@
 package in.adwebtechsolutions.agency;
 import org.springframework.data.jpa.repository.JpaRepository;
-public interface EnquiryRepository extends JpaRepository<Enquiry,Long>{}
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+public interface EnquiryRepository extends JpaRepository<Enquiry,Long>,JpaSpecificationExecutor<Enquiry>{
+ long countByStatus(LeadStatus status);
+}
