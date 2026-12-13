@@ -23,3 +23,6 @@ CREATE TABLE IF NOT EXISTS agency_projects (
  created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_agency_projects_client ON agency_projects(client_id);
+
+-- Published public website content. Private CRM tables are unaffected.
+CREATE TABLE IF NOT EXISTS site_content (id INTEGER PRIMARY KEY, version BIGINT NOT NULL, payload TEXT NOT NULL);
