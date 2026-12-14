@@ -45,7 +45,7 @@ public class PublicAssistantController {
  private static final Source CONTACT=new Source("Request a quotation","#/contact","Use the website contact form to request a personalised quote. Domain, hosting, maintenance, applicable taxes and paid third-party services are quoted separately.");
  private static final Source DEMOS=new Source("Website concepts","#/portfolio","Explore illustrative business website demos. Demo features are not necessarily live services or completed customer projects.");
  private static final Set<String> STOP=Set.of("a","an","the","is","are","can","you","i","me","my","to","for","of","in","and","what","how","do","does","with","your","want","need","please","tell","about");
- private static final Pattern WORD=Pattern.compile("[\\p{L}\\p{N}]+");
+ private static final Pattern WORD=Pattern.compile("[\\p{L}\\p{M}\\p{N}]+");
  static List<String> words(String s){return WORD.matcher(s.toLowerCase(Locale.ROOT)).results().map(m->m.group()).filter(w->w.length()>1&&!STOP.contains(w)).distinct().limit(80).toList();}
  static String text(JsonNode n,String k,int max){String s=n.path(k).asText("");return s.substring(0,Math.min(s.length(),max));}
  static String list(JsonNode n,String k){var a=new ArrayList<String>();for(JsonNode v:n.path(k)){if(a.size()>=8)break;String s=v.asText("");a.add(s.substring(0,Math.min(180,s.length())));}return String.join("; ",a);}
