@@ -62,6 +62,15 @@ public class PublicAssistantController {
    for(JsonNode v:content.path("demos"))rows.add(new Source(text(v,"name",150)+" (concept)","#/portfolio",text(v,"category",100)+": "+text(v,"text",500)+" Features: "+list(v,"offerings")));
    for(JsonNode v:content.path("projects"))rows.add(new Source(text(v,"name",150),"#/portfolio","Published portfolio project: "+text(v,"name",150)+" — "+text(v,"domain",254)));
   }
+  if(content==null||content.isNull()||!content.has("industryPackages")){
+   rows.add(new Source("Restaurant & mess websites","#/pricing","Starting price ₹9,999. Digital menu, cart, delivery or takeaway requests, direct order enquiry setup, mobile design and launch support; final management and integration scope agreed in the quote."));
+   rows.add(new Source("Product catalogue & e-commerce","#/pricing","Starting price ₹9,999. Product catalogue, search, enquiry cart, retail and bulk enquiries; final management and integration scope agreed in the quote."));
+   rows.add(new Source("Local business websites","#/pricing","Starting price ₹2,999. Responsive business website, services and contact, click-to-call and directions, basic SEO setup."));
+  }else for(JsonNode v:content.path("industryPackages"))rows.add(new Source(text(v,"name",150),"#/pricing","Starting price ₹"+text(v,"price",20)+". "+text(v,"desc",700)+" Includes: "+list(v,"items")+". Final scope agreed in quotation."));
+  if(content==null||content.isNull()||!content.has("liveDemos")){
+   rows.add(new Source("Sri Ramachandra Mess (concept)","#/portfolio","Food-ordering demonstration with digital menu, cart and delivery or takeaway checkout. Not an official restaurant website; no real orders."));
+   rows.add(new Source("Omi Cleaners (concept)","#/portfolio","Product catalogue demonstration with search, enquiry cart and bulk supply enquiries. Not an official company store; no real orders."));
+  }else for(JsonNode v:content.path("liveDemos"))rows.add(new Source(text(v,"name",150)+" (concept)","#/portfolio",text(v,"text",700)+" Demonstration only; not a completed customer engagement."));
   return rows;
  }
  static int score(Source s,List<String> terms){var title=words(s.title());var body=words(s.text());int score=0;for(String w:terms){if(title.contains(w))score+=5;if(body.contains(w))score+=2;}return score;}
