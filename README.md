@@ -32,3 +32,6 @@ GET /api/assistant/status and POST /api/assistant are public. The assistant uses
 
 ## Phase 7.1–7.2: Industry packages and live concepts
 CMS accepts optional industryPackages and liveDemos arrays without schema changes. Existing snapshots remain valid. The public assistant retrieves published entries, falling back to initial catalogue entries only when the arrays are absent. External demo URLs must be HTTPS without credentials; screenshots use existing image validation. Empty arrays explicitly hide a section.
+
+## Phase 7.4: Public API hardening
+Public JSON POST requests to enquiries, assistant and login/activation endpoints are limited to 32 KiB (including bodies without Content-Length). Fixed-window per-process route budgets are 60 enquiries, 120 assistant questions, 20 owner login attempts and 60 each customer login/activation attempts per minute. Existing stricter authentication and paid AI limits still apply. Responses over the budget return 429 with Retry-After; oversized requests return 413. Budgets are shared across clients, reset on restart, and do not replace distributed edge abuse protection. Admin CMS payloads are unaffected. Referrer policy is no-referrer. No database or required environment changes.
