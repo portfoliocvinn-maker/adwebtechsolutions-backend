@@ -36,4 +36,13 @@ class SiteContentTest {
   assertEquals(400,assertThrows(ResponseStatusException.class,()->controller.validate(unsafe)).getStatusCode().value());
   assertEquals(400,assertThrows(ResponseStatusException.class,()->controller.validate(mapper.createObjectNode())).getStatusCode().value());
  }
+ @Test void acceptsIndustryFieldsAndRejectsUnsafeDemoLinks() throws Exception {
+  var legacy=(com.fasterxml.jackson.databind.node.ObjectNode)mapper.readTree("{\"services\":[],\"plans\":[],\"demos\":[],\"projects\":[],\"testimonials\":[]}");
+  assertDoesNotThrow(()->controller.validate(legacy));
+  legacy.set("industryPackages",mapper.readTree("[{\"slug\":\"restaurant\",\"name\":\"Restaurant websites\",\"price\":\"9,999\",\"desc\":\"Digital menu\",\"items\":[\"Cart\"]}]"));
+  legacy.set("liveDemos",mapper.readTree("[{\"slug\":\"demo\",\"name\":\"Demo\",\"category\":\"Food\",\"text\":\"Concept\",\"url\":\"https://example.com/\",\"alt\":\"Preview\",\"image\":\"\"}]"));
+  assertDoesNotThrow(()->controller.validate(legacy));
+  ((com.fasterxml.jackson.databind.node.ObjectNode)legacy.path("liveDemos").get(0)).put("url","javascript:alert(1)");
+  assertEquals(400,assertThrows(ResponseStatusException.class,()->controller.validate(legacy)).getStatusCode().value());
+ }
 }
