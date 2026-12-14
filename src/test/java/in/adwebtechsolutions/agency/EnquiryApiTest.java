@@ -30,4 +30,11 @@ class EnquiryApiTest {
  @Test void doesNotExposePublicEnquiryListing() throws Exception {
   mvc.perform(get("/api/enquiries")).andExpect(status().isMethodNotAllowed());
  }
+ @Test void rejectsOversizedPublicBodyWithCors() throws Exception {
+  mvc.perform(post("/api/enquiries").header("Origin","http://localhost:5173").contentType("application/json").content(new byte[PublicRequestGuard.MAX_BODY+1]))
+   .andExpect(status().is(413)).andExpect(header().string("Access-Control-Allow-Origin","http://localhost:5173"));
+ }
+ @Test void rejectsUnapprovedOrigin() throws Exception {
+  mvc.perform(options("/api/enquiries").header("Origin","https://unapproved.example").header("Access-Control-Request-Method","POST")).andExpect(status().isForbidden());
+ }
 }

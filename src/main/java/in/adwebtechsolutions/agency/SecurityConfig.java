@@ -14,6 +14,8 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.filter.CorsFilter;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 @Configuration
 public class SecurityConfig {
  static final String ISSUER="adwebtechsolutions-admin";
@@ -30,6 +32,8 @@ public class SecurityConfig {
  }
  @Bean SecurityFilterChain apiSecurity(HttpSecurity http) throws Exception{
   http.cors(Customizer.withDefaults()).csrf(csrf->csrf.disable())
+   .addFilterAfter(new PublicRequestGuard(),CorsFilter.class)
+   .headers(h->h.referrerPolicy(r->r.policy(ReferrerPolicy.NO_REFERRER)))
    .sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
    .formLogin(f->f.disable()).httpBasic(b->b.disable())
    .authorizeHttpRequests(a->a.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll().requestMatchers(HttpMethod.OPTIONS,"/**").permitAll()
