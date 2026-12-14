@@ -64,7 +64,7 @@ public class SiteContentController {
  }
  void validate(JsonNode n){
   if(n.toString().length()>MAX_PAYLOAD)throw bad("Content is too large.");
-  keys(n,"services","plans","demos","projects","testimonials");
+  keys(n,"services","plans","demos","projects","testimonials","industryPackages","liveDemos");
   Set<String> seen=new HashSet<>();
   for(JsonNode v:list(n,"services")){keys(v,"slug","title","tag","desc","features");slug(v,seen);str(v,"title",150,true);str(v,"tag",100,true);str(v,"desc",1000,true);lines(v,"features");}
   seen.clear();
@@ -73,6 +73,10 @@ public class SiteContentController {
   for(JsonNode v:list(n,"demos")){keys(v,"slug","name","category","label","headline","text","color","ink","offerings");slug(v,seen);for(String k:List.of("name","category","label","headline"))str(v,k,180,true);str(v,"text",1000,true);for(String k:List.of("color","ink"))if(!str(v,k,7,true).matches("#[0-9a-fA-F]{6}"))throw bad("Invalid color.");lines(v,"offerings");}
   seen.clear();
   for(JsonNode v:list(n,"projects")){keys(v,"slug","name","domain","theme","alt","image");slug(v,seen);str(v,"name",150,true);String domain=str(v,"domain",254,true);if(!domain.matches("[a-zA-Z0-9.-]+[.][a-zA-Z]{2,63}"))throw bad("Use a domain without https or path.");https("https://"+domain);if(!Set.of("medicine","tag","cv","generic").contains(str(v,"theme",20,true)))throw bad("Invalid theme.");str(v,"alt",250,true);image(str(v,"image",350000,false));}
+  seen.clear();
+  if(n.has("industryPackages"))for(JsonNode v:list(n,"industryPackages")){keys(v,"slug","name","price","desc","items");slug(v,seen);str(v,"name",150,true);if(!str(v,"price",20,true).matches("[0-9]+(,[0-9]+)*([.][0-9]{1,2})?"))throw bad("Invalid industry price.");str(v,"desc",1000,true);lines(v,"items");}
+  seen.clear();
+  if(n.has("liveDemos"))for(JsonNode v:list(n,"liveDemos")){keys(v,"slug","name","category","text","url","alt","image");slug(v,seen);str(v,"name",150,true);str(v,"category",100,true);str(v,"text",1000,true);https(str(v,"url",1000,true));str(v,"alt",250,true);image(str(v,"image",350000,false));}
   for(JsonNode v:list(n,"testimonials")){keys(v,"name","business","quote");str(v,"name",100,true);str(v,"business",150,true);str(v,"quote",1000,true);}
  }
 }
