@@ -12,8 +12,20 @@ public class Enquiry {
 @Enumerated(EnumType.STRING) @Column(nullable=false,length=24) private LeadStatus status=LeadStatus.NEW;
 @Column(nullable=false,length=4000) private String notes="";
 private java.time.LocalDate followUpDate;
+@Column(length=16) private String phone;
+@Column(length=12) private String preferredContact;
+@Column(length=24) private String businessCategory;
+@Column(length=24) private String projectType;
+@Column(length=32) private String budgetRange;
+@Column(length=16) private String leadSource;
 protected Enquiry(){}
-public Enquiry(EnquiryRequest r){name=r.name().strip();email=r.email().strip();businessName=r.businessName().strip();message=r.message().strip();createdAt=Instant.now();}
+public Enquiry(EnquiryRequest r){name=r.name().strip();email=r.email().strip();businessName=r.businessName().strip();message=r.message().strip();createdAt=Instant.now();phone=r.phone();preferredContact=r.preferredContact();businessCategory=r.businessCategory();projectType=r.projectType();budgetRange=r.budgetRange();leadSource=r.leadSource();}
+public String getPhone(){return phone;}
+public String getPreferredContact(){return preferredContact;}
+public String getBusinessCategory(){return businessCategory;}
+public String getProjectType(){return projectType;}
+public String getBudgetRange(){return budgetRange;}
+public String getLeadSource(){return leadSource;}
 public Long getId(){return id;}
 public String getName(){return name;}
 public String getEmail(){return email;}
