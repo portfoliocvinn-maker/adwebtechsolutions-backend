@@ -7,7 +7,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.test.web.servlet.MockMvc;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-@SpringBootTest(properties={"ADMIN_USERNAME=test-owner","ADMIN_EMAIL=owner@example.test","ADMIN_PASSWORD=example-test-only-password","ADMIN_JWT_SECRET=ZGV2ZWxvcG1lbnQtdGVzdC1rZXktbm90LWZvci1wcm9kdWN0aW9u"})
+@SpringBootTest(properties={"app.frontend-origin=http://localhost:5173, https://adwebtechsolutions.in, https://www.adwebtechsolutions.in","ADMIN_USERNAME=test-owner","ADMIN_EMAIL=owner@example.test","ADMIN_PASSWORD=example-test-only-password","ADMIN_JWT_SECRET=ZGV2ZWxvcG1lbnQtdGVzdC1rZXktbm90LWZvci1wcm9kdWN0aW9u"})
 @AutoConfigureMockMvc
 class AdminSecurityTest{
  @Autowired MockMvc mvc;
@@ -30,7 +30,14 @@ class AdminSecurityTest{
  @Test void rejectsWrongCredentials() throws Exception{
   mvc.perform(post("/api/admin/login").contentType("application/json").content("{\"identifier\":\"test-owner\",\"password\":\"wrong-password\"}")).andExpect(status().isUnauthorized());
  }
- @Test void permitsCorsAuthorizationHeader() throws Exception{
-  mvc.perform(options("/api/admin/enquiries").header("Origin","http://localhost:5173").header("Access-Control-Request-Method","GET").header("Access-Control-Request-Headers","Authorization")).andExpect(status().isOk()).andExpect(header().string("Access-Control-Allow-Origin","http://localhost:5173"));
+ @Test void permitsCorsAuthorizationHeaderForEachConfiguredOrigin() throws Exception{
+  for(String origin:new String[]{"http://localhost:5173","https://adwebtechsolutions.in","https://www.adwebtechsolutions.in"}){
+   mvc.perform(options("/api/admin/enquiries").header("Origin",origin).header("Access-Control-Request-Method","GET").header("Access-Control-Request-Headers","Authorization"))
+    .andExpect(status().isOk()).andExpect(header().string("Access-Control-Allow-Origin",origin));
+  }
+ }
+ @Test void rejectsUnlistedCorsOrigin() throws Exception{
+  mvc.perform(options("/api/admin/enquiries").header("Origin","https://untrusted.example").header("Access-Control-Request-Method","GET").header("Access-Control-Request-Headers","Authorization"))
+   .andExpect(status().isForbidden()).andExpect(header().doesNotExist("Access-Control-Allow-Origin"));
  }
 }
