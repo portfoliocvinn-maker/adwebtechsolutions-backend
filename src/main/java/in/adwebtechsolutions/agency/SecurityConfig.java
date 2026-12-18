@@ -37,6 +37,7 @@ public class SecurityConfig {
    .sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
    .formLogin(f->f.disable()).httpBasic(b->b.disable())
    .authorizeHttpRequests(a->a.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll().requestMatchers(HttpMethod.OPTIONS,"/**").permitAll()
+    .requestMatchers(HttpMethod.GET,"/api/webhooks/whatsapp").permitAll()
     .requestMatchers(HttpMethod.GET,"/api/health","/api/enquiries","/api/content","/api/assistant/status").permitAll()
     .requestMatchers(HttpMethod.POST,"/api/enquiries","/api/admin/login","/api/customer/login","/api/customer/activate","/api/assistant").permitAll()
     .requestMatchers("/api/admin/**").hasAuthority("SCOPE_admin")
