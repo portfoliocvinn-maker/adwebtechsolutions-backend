@@ -45,4 +45,15 @@ class SiteContentTest {
   ((com.fasterxml.jackson.databind.node.ObjectNode)legacy.path("liveDemos").get(0)).put("url","javascript:alert(1)");
   assertEquals(400,assertThrows(ResponseStatusException.class,()->controller.validate(legacy)).getStatusCode().value());
  }
+ @Test void projectCategoriesAreOptionalAndValidated() throws Exception {
+  var content=(com.fasterxml.jackson.databind.node.ObjectNode)mapper.readTree("{\"services\":[],\"plans\":[],\"demos\":[],\"projects\":[{\"slug\":\"sample\",\"name\":\"Sample\",\"domain\":\"example.com\",\"theme\":\"generic\",\"alt\":\"Example\",\"image\":\"\"}],\"testimonials\":[]}");
+  var project=(com.fasterxml.jackson.databind.node.ObjectNode)content.path("projects").get(0);
+  assertDoesNotThrow(()->controller.validate(content));
+  for(String category:java.util.List.of("business","personal","other")){
+   project.put("category",category);
+   assertDoesNotThrow(()->controller.validate(content));
+  }
+  project.put("category","unknown");
+  assertEquals(400,assertThrows(ResponseStatusException.class,()->controller.validate(content)).getStatusCode().value());
+ }
 }
