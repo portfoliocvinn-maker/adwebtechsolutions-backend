@@ -82,3 +82,10 @@ CREATE TABLE IF NOT EXISTS customer_project_updates (
 CREATE INDEX IF NOT EXISTS idx_customer_updates ON customer_project_updates(client_id,project_id,id);
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_customer_invite_hash ON customer_accounts(invite_hash);
+
+-- Phase 9.1: explicit owner lead-to-client handoff (legacy enquiries remain unlinked).
+CREATE TABLE IF NOT EXISTS enquiry_client_links (
+ enquiry_id BIGINT PRIMARY KEY REFERENCES enquiries(id),
+ client_id BIGINT NOT NULL REFERENCES clients(id)
+);
+CREATE INDEX IF NOT EXISTS idx_enquiry_client_links_client ON enquiry_client_links(client_id);
